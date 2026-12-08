@@ -36,6 +36,8 @@ let
     aw-core = prev.aw-core.overridePythonAttrs (old: {
       version = "0.5.18";
       src = "${sources}/aw-core";
+      # nixpkgs (26.11) backports aw-core commit 35a4867, which this source already contains.
+      patches = [ ];
       propagatedBuildInputs = old.propagatedBuildInputs ++ [ final.click final.idna ];
     });
     aw-client = prev.aw-client.overridePythonAttrs (old: {
@@ -130,7 +132,11 @@ rec {
     dontWrapQtApps = true;
 
     makeWrapperArgs = [
-      "--suffix PATH : ${lib.makeBinPath [ xdg-utils ]}"
+      # One argument per element (26.11 no longer splits them on spaces), as in nixpkgs.
+      "--suffix"
+      "PATH"
+      ":"
+      (lib.makeBinPath [ xdg-utils ])
     ];
 
     postInstall = ''
@@ -216,6 +222,11 @@ rec {
       openssl
       rust-jemalloc-sys
     ];
+
+    # Keep the SQLite bundled by rusqlite (upstream's default feature) instead of the system one that cargoSetupHook
+    # forces since 26.11: the bundled one is built with SQLITE_DEFAULT_FOREIGN_KEYS=1 and aw-datastore relies on
+    # enforced foreign keys (events -> buckets; its json_settings test checks it), the system one has them off.
+    dontCargoUseSystemLibs = true;
 
     env.AW_WEBUI_DIR = aw-webui;
 
