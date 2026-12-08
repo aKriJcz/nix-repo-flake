@@ -91,16 +91,11 @@
 
         activitywatch = self.callPackage ./pkgs/activitywatch/wrapper.nix {};
 
-        # https://github.com/NixOS/nixpkgs/blob/master/doc/languages-frameworks/python.section.md#how-to-override-a-python-package-for-all-python-versions-using-extensions-how-to-override-a-python-package-for-all-python-versions-using-extensions
-        pythonPackagesExtensions = super.pythonPackagesExtensions ++ [
-          (python-self: python-super: {
-            mfusepy = python-self.callPackage ./pkgs/ratarmount/mfusepy.nix { };
-            ratarmount = python-self.callPackage ./pkgs/ratarmount/ratarmount-pymodule.nix { };
-            ratarmountcore = python-self.callPackage ./pkgs/ratarmount/ratarmountcore-pymodule.nix { inherit (super) zstd; };
-          })
-        ];
-
-        ratarmount = with self.python3Packages; toPythonApplication ratarmount;
+        # ratarmount (with mfusepy and ratarmountcore) from nixpkgs, which has the same versions since 26.11, plus the
+        # PDF support (mount PDFs as archives, exposing their embedded/attached files) that nixpkgs leaves out.
+        ratarmount = with self.python3Packages; toPythonApplication (ratarmount.overridePythonAttrs (old: {
+          dependencies = old.dependencies ++ ratarmountcore.optional-dependencies.pdf;
+        }));
 
         # ── Perl extension system (mirrors pythonPackagesExtensions) ────
         # Bind each factory to self (pkgs) and accumulate with any
