@@ -57,7 +57,7 @@ let base = {
       #  $out/bin/mc
 
       # wrapProgram ... --prefix LD_LIBRARY_PATH
-    postFixup = lib.optionalString (!stdenv.isDarwin) ''
+    postFixup = lib.optionalString (!stdenv.hostPlatform.isDarwin) ''
       cd $out/bin
       for file in *; do
         if ! file "$file" | grep -i elf >&/dev/null; then continue; fi
