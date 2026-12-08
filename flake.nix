@@ -43,10 +43,11 @@
       # nix build .#perlnavigator
       # nix build .#googletakeoutfixer
       # nix build .#activitywatch
+      # nix build .#printer-driver-oki
       packages = forAllSystems (system:
         let pkgs = pkgsFor system; in
         {
-          inherit (pkgs) perl firebirds perlnavigator ratarmount googletakeoutfixer activitywatch;
+          inherit (pkgs) perl firebirds perlnavigator ratarmount googletakeoutfixer activitywatch printer-driver-oki;
           huestacean = pkgs.huestacean;
         }
       );
@@ -75,6 +76,8 @@
         perlnavigator = self.callPackage ./pkgs/perlnavigator {};
 
         googletakeoutfixer = self.callPackage ./pkgs/googletakeoutfixer {};
+
+        printer-driver-oki = self.callPackage ./pkgs/printer-driver-oki {};
 
         huestacean = self.libsForQt5.callPackage ./pkgs/huestacean {
           inherit (self.xorg) libX11 libXext libXinerama libXfixes libXtst;
