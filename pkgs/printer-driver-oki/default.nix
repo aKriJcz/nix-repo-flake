@@ -47,6 +47,9 @@ stdenvNoCC.mkDerivation {
     runHook preInstall
     mkdir -p $out/lib/cups/filter
     make install PREFIX=$out
+    # CUPS (and NixOS hardware.printers model = "okidata/...") looks for PPDs only under share/cups/model.
+    mkdir -p $out/share/cups/model
+    ln -s ../../ppd/okidata $out/share/cups/model/okidata
     runHook postInstall
   '';
 
